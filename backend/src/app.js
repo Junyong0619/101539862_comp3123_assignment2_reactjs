@@ -3,15 +3,21 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const logger = require('./utils/logger');
 const rateLimit = require('express-rate-limit');
+const cors = require('cors');
 
 const app = express();
 
-// On Vercel requests arrive through a proxy; trust it so req.ip (used by the rate limiter)
-// is the real client address instead of the proxy address.
-if (process.env.VERCEL) app.set('trust proxy', 1);
-
 // security headers on every response
 app.use(helmet());
+
+
+//allow only the React app's origin to call this API from a browser
+app.use(cors({
+  origin: process.env.CORS_ORIGIN,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
 // prevent the unlimited adding auth endpoints: 20 max for 15 min pur IP
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, 
