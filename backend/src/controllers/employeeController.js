@@ -82,6 +82,29 @@ async function deleteEmployee(req, res, next) {
     }
 }
 
+function escapeRegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function searchEmployees(req, res, next) {
+    try {
+        const { department, position } = req.query;
+        const filter = { user: req.user._id };
+
+        if (department) {
+            filter.department = { $regex: escapeRegex(department), $options: 'i' };
+        }
+        if (position) {
+            filter.position = { $regex: escapeRegex(position), $options: 'i' };
+        }
+
+        const employees = await Employee.find(filter).sort({ createdAt: -1 });
+        res.status(200).json(employees);
+    } catch (err) {
+        next(err);
+    }
+}
 
 
-module.exports = { getEmployees, createEmployee, getEmployeeById, updateEmployee, deleteEmployee };
+
+module.exports = { getEmployees, createEmployee, getEmployeeById, updateEmployee, deleteEmployee, searchEmployees };

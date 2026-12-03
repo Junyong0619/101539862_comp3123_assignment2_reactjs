@@ -52,7 +52,26 @@ const updateEmployeeRules = [
 const eidParamRule = [param('eid').isMongoId().withMessage('Invalid employee id')];
 const eidQueryRule = [query('eid').notEmpty().withMessage('Query parameter eid is required').bail().isMongoId().withMessage('Invalid employee id')];
 
+// GET /employees/search?department=&position=  -- either one, or both
+const searchField = (name) =>
+  query(name).optional()
+    .custom((value) => typeof value === 'string').withMessage(`${name} must be a single text value`).bail()
+    .trim().notEmpty().withMessage(`${name} must not be empty`)
+    .isLength({ max: 100 }).withMessage(`${name} must be at most 100 characters`);
+
+const searchQueryRules = [
+  searchField('department'),
+  searchField('position'),
+  query().custom((value) => {
+    if (value.department === undefined && value.position === undefined) {
+      throw new Error('Provide department, position, or both');
+    }
+    return true;
+  }),
+];
+
 module.exports = {
   runValidation, signupRules, loginRules, createEmployeeRules, updateEmployeeRules, eidParamRule, eidQueryRule,
+  searchQueryRules,
 };
 
