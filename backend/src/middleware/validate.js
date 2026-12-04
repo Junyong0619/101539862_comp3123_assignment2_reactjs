@@ -43,7 +43,8 @@ const employeeBody = (optional) => {
 const createEmployeeRules = employeeBody(false);
 const updateEmployeeRules = [
   ...employeeBody(true),
-  body().custom((value) => {
+  body().custom((value, { req }) => {
+    if (req.file) return true;
     if (!value || Object.keys(value).length === 0) throw new Error('Request body must contain at least one field to update');
     return true;
   }),

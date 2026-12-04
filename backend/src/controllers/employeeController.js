@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Employee = require('../models/Employee');
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
+const { removePicture } = require('../middleware/upload');
 
 const ALLOWED = ['first_name', 'last_name', 'email', 'position', 'salary', 'date_of_joining', 'department'];
 
@@ -57,12 +58,19 @@ async function updateEmployee(req, res, next) {
     try {
         const { eid }  = req.params;
         assertObjectId(eid);
-        const employee = await Employee.findOneAndUpdate(
-            { _id : eid, user: req.user._id },
-            pickFields(req.body),
+        const filter = { _id: eid, user: req.user._id };
+
+        const existing = await Employee.findOne(filter);
+        if (!existing) throw new AppError(404, 'Employee not found');
+
+        const update = pickFields(req.body);
+        if (req.file) update.profile_picture = `/uploads/${req.file.filename}`;
+
+        const employee = await Employee.findOneAndUpdate(filter, update,
             { new : true, runValidators: true }
         );
-        if (!employee) throw new AppError(404, 'Employee not found');
+        if (req.file) removePicture(existing.profile_picture);
+
         logger.info(`Employee updated: ${employee._id} by user ${req.user._id}`);
         res.status(200).json({ message: 'Employee details updated successfully', employee });
     } catch (err) {
@@ -77,6 +85,7 @@ async function deleteEmployee(req, res, next) {
         assertObjectId(eid);
         const employee = await Employee.findOneAndDelete({ _id: eid, user: req.user._id });
         if (!employee) throw new AppError(404, 'Employee not found');
+        removePicture(employee.profile_picture);
         logger.info(`Employee deleted: ${eid} by user ${req.user._id}`);
         res.status(204).send(); 
     } catch (err) {

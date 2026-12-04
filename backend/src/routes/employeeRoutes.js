@@ -13,7 +13,7 @@ router.get('/employees', getEmployees);
 router.get('/employees/search', searchQueryRules, runValidation, searchEmployees);
 router.post('/employees', upload.single('profile_picture'), createEmployeeRules, runValidation, createEmployee);
 router.get('/employees/:eid', eidParamRule, runValidation, getEmployeeById);
-router.put('/employees/:eid', eidParamRule, updateEmployeeRules, runValidation,updateEmployee);
+router.put('/employees/:eid', upload.single('profile_picture'), eidParamRule, updateEmployeeRules, runValidation, updateEmployee);
 router.delete('/employees', eidQueryRule, runValidation, deleteEmployee);
 
 module.exports = router;

@@ -2,6 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
 const AppError = require('../utils/AppError');
+const fs = require('fs');
 
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
 
@@ -34,4 +35,9 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024 },
 });
 
-module.exports = { upload, UPLOAD_DIR };
+function removePicture(picturePath) {
+  if (!picturePath) return;
+  fs.unlink(path.join(UPLOAD_DIR, path.basename(picturePath)), () => {});
+}
+
+module.exports = { upload, UPLOAD_DIR, removePicture };
