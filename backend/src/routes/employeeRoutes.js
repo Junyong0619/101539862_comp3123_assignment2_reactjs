@@ -1,3 +1,4 @@
+const { upload } = require('../middleware/upload');
 const express = require('express');
 const { protect } = require('../middleware/auth');
 const { runValidation, createEmployeeRules, updateEmployeeRules, eidParamRule, eidQueryRule, searchQueryRules } 
@@ -10,7 +11,7 @@ router.use(protect);
 
 router.get('/employees', getEmployees);
 router.get('/employees/search', searchQueryRules, runValidation, searchEmployees);
-router.post('/employees', createEmployeeRules, runValidation, createEmployee);
+router.post('/employees', upload.single('profile_picture'), createEmployeeRules, runValidation, createEmployee);
 router.get('/employees/:eid', eidParamRule, runValidation, getEmployeeById);
 router.put('/employees/:eid', eidParamRule, updateEmployeeRules, runValidation,updateEmployee);
 router.delete('/employees', eidQueryRule, runValidation, deleteEmployee);

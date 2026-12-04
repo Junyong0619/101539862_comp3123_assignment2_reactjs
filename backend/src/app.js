@@ -4,11 +4,12 @@ const morgan = require('morgan');
 const logger = require('./utils/logger');
 const rateLimit = require('express-rate-limit');
 const cors = require('cors');
+const path = require('path');
 
 const app = express();
 
 // security headers on every response
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
 
 //allow only the React app's origin to call this API from a browser
@@ -30,6 +31,8 @@ app.use('/api/v1/user', authLimiter);
 
 // parse JSON bodies
 app.use(express.json());
+
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 // HTTP request log -> winston (method, path, status, time)
 app.use(morgan(':method :url :status - :response-time ms', {
   stream: { write: (msg) => logger.info(msg.trim()) }

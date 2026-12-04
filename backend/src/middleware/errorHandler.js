@@ -1,5 +1,6 @@
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
+const fs = require('fs');
 
 // anything not filtered from route → 404
 function notFound(req, res, next) {
@@ -10,6 +11,10 @@ function notFound(req, res, next) {
 function normalize(err) {
     if (err instanceof AppError) return err;
     if (err.type === 'entity.parse.failed') return new AppError(400, 'Malformed JSON in request body');
+    if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') return new AppError(400, 'Image must be 2 MB or smaller');
+    return new AppError(400, `Upload error: ${err.message}`);
+    }
     if (err.name === 'ValidationError') {
         const details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message}));
         return new AppError(400, 'Validation failed', details);
@@ -23,6 +28,7 @@ function normalize(err) {
 }
 
 function errorHandler(err, req, res, next) {
+    if (req.file) fs.unlink(req.file.path, () => {});
     const e = normalize(err);
     if (e.statusCode >= 500) {
         logger.error(`${req.method} ${req.originalUrl} -> ${err.stack || err.message}`);

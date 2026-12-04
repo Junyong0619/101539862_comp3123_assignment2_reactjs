@@ -30,7 +30,9 @@ async function getEmployees(req, res, next) {
 
 async function createEmployee (req, res, next) {
     try {
-        const employee = await Employee.create({ ...pickFields(req.body), user: req.user._id });
+        const data = { ...pickFields(req.body), user: req.user._id };
+        if (req.file) data.profile_picture = `/uploads/${req.file.filename}`;
+        const employee = await Employee.create(data);
         logger.info(`Employee created: ${employee._id} by user ${req.user._id}`);
         res.status(201).json({ message: 'Employee created successfully', employee_id: employee._id});
     } catch (err) {
