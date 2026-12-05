@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Navbar from './components/Navbar'
 import EmployeeList from './pages/EmployeeList'
+import EmployeeForm from './pages/EmployeeForm'
 
 export default function App() {
   return (
@@ -17,9 +18,9 @@ export default function App() {
           <Route path="/signup" element={<Signup />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/employees" element={<EmployeeList />} />
-            <Route path="/employees/add" element={<h1>Add employee</h1>} />
+            <Route path="/employees/add" element={<EmployeeForm />} />
             <Route path="/employees/:id" element={<h1>Employee detail</h1>} />
-            <Route path="/employees/:id/edit" element={<h1>Edit employee</h1>} />
+            <Route path="/employees/:id/edit" element={<EmployeeForm />} />
           </Route>
           <Route path="*" element={<h1>404 - Page not found</h1>} />
         </Routes>
