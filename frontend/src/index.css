@@ -176,6 +176,19 @@ button.small,
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.search label {
+  display: inline-block;
+  margin: 0 0 0.25rem;
+}
+
+/* same box as the inputs so the button lines up with them */
+.search button {
+  margin-top: 0;
+  border: 1px solid transparent;
+  line-height: normal;
 }
 
 .table-wrap {

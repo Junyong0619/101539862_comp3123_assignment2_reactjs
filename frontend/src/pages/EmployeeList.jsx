@@ -8,13 +8,40 @@ export default function EmployeeList() {
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState({ department: '', position: '' })
 
   useEffect(() => {
-    client.get('/emp/employees')
-      .then((res) => setEmployees(res.data))
-      .catch((err) => setError(err.response?.data?.message || 'Could not load employees.'))
-      .finally(() => setLoading(false))
-  }, [])
+    const department = search.department.trim()
+    const position = search.position.trim()
+    const searching = department || position
+
+    const timer = setTimeout(() => {
+      setLoading(true)
+      setError('')
+      const params = {}
+      if (department) params.department = department
+      if (position) params.position = position
+
+      const request = searching
+        ? client.get('/emp/employees/search', { params })
+        : client.get('/emp/employees')
+
+      request
+        .then((res) => setEmployees(res.data))
+        .catch((err) => setError(err.response?.data?.message || 'Could not load employees.'))
+        .finally(() => setLoading(false))
+    }, searching ? 400 : 0)
+
+    return () => clearTimeout(timer)
+  }, [search])
+
+  const handleSearchChange = (e) => {
+    setSearch({ ...search, [e.target.name]: e.target.value })
+  }
+
+  const resetSearch = () => setSearch({ department: '', position: '' })
+
+  const isSearching = search.department.trim() || search.position.trim()
 
   const handleDelete = async (emp) => {
     if (!window.confirm(`Delete ${emp.first_name} ${emp.last_name}?`)) return
@@ -32,11 +59,24 @@ export default function EmployeeList() {
         <h1>Employees</h1>
         <Link to="/employees/add" className="button">Add employee</Link>
       </div>
+      <form className="search" onSubmit={(e) => e.preventDefault()}>
+        <div>
+          <label htmlFor="department">Department</label><br />
+          <input id="department" name="department" value={search.department} onChange={handleSearchChange} />
+        </div>
+        <div>
+          <label htmlFor="position">Position</label><br />
+          <input id="position" name="position" value={search.position} onChange={handleSearchChange} />
+        </div>
+        <button type="button" className="secondary" onClick={resetSearch} disabled={!isSearching}>Reset</button>
+      </form>
 
       {error && <p className="error" role="alert">{error}</p>}
       {loading && <p className="muted">Loading employees...</p>}
       {!loading && !error && employees.length === 0 && (
-        <p className="muted">No employees yet. Add the first one.</p>
+        <p className="muted">
+          {isSearching ? 'No employees match your search.' : 'No employees yet. Add the first one.'}
+        </p>
       )}
 
       {employees.length > 0 && (
