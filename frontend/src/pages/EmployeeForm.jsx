@@ -23,6 +23,7 @@ export default function EmployeeForm() {
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     if (!isEdit) return
@@ -40,7 +41,7 @@ export default function EmployeeForm() {
         })
         if (emp.profile_picture) setPreview(API_URL + emp.profile_picture)
       })
-      .catch((err) => setServerError(err.response?.data?.message || 'Could not load the employee.'))
+      .catch((err) => setLoadError(err.response?.data?.message || 'Could not load the employee.'))
       .finally(() => setLoading(false))
   }, [id, isEdit])
 
@@ -113,6 +114,15 @@ export default function EmployeeForm() {
   }
 
   if (loading) return <main className="page"><p className="muted">Loading employee...</p></main>
+
+  if (loadError) {
+    return (
+      <main className="page">
+        <p className="error" role="alert">{loadError}</p>
+        <Link to="/employees" className="button secondary">Back to list</Link>
+      </main>
+    )
+  }
 
   const field = (name, label, type = 'text') => (
     <>

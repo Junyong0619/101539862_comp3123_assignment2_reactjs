@@ -23,7 +23,7 @@ export default function App() {
             <Route path="/employees/:id" element={<EmployeeDetail />} />
             <Route path="/employees/:id/edit" element={<EmployeeForm />} />
           </Route>
-          <Route path="*" element={<h1>404 - Page not found</h1>} />
+          <Route path="*" element={<main className="page"><h1>404 - Page not found</h1></main>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
